@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud Spark Analytics</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header><div class="brand"><span class="mark">S</span><div><strong>Cloud Spark Analytics</strong><small>Parallel Data Processing Service</small></div></div><div id="cluster" class="cluster">Checking cluster…</div></header>
+<main>
+<section class="hero"><h1>Dataset analysis</h1><p>Upload, prepare and analyze data with Apache Spark.</p></section>
+<div id="notice" role="status" aria-live="polite"></div>
+<div class="layout">
+<aside>
+<section class="card"><h2>1. Dataset</h2><form id="upload"><label for="file">Upload CSV, JSON or Parquet</label><input id="file" type="file" accept=".csv,.json,.parquet" required><button id="uploadBtn" type="submit">Upload and inspect</button></form><hr><label for="dataset">Select uploaded dataset</label><select id="dataset"><option value="">Choose a dataset</option></select><p id="datasetInfo" class="muted"></p><button id="profileBtn" class="secondary" disabled>View dataset profile</button></section>
+<section class="card"><h2>2. Configure job</h2><form id="submitJob">
+<label for="task">Operation</label><select id="task"><option value="prepare">Data preparation</option><option value="regression">Linear regression (supervised)</option><option value="kmeans">K-means clustering (unsupervised)</option><option value="correlation">Feature correlation</option><option value="aggregate">Grouped aggregation</option></select>
+<label for="missing">Missing values</label><select id="missing"><option value="keep">Keep unchanged</option><option value="drop">Remove rows with missing values</option><option value="fill">Numeric mean / Unknown for text</option></select>
+<label class="check"><input type="checkbox" id="duplicates">Remove duplicate records</label>
+<div id="featureBox" hidden><label for="features">Numeric features</label><p class="hint">Select the columns to analyze.</p><div id="features" class="choices"></div></div>
+<div id="targetBox" hidden><label for="target">Numeric target</label><select id="target"></select></div>
+<div id="kBox" hidden><label for="k">Number of clusters (k)</label><input id="k" type="number" min="2" max="20" value="3"></div>
+<div id="groupBox" hidden><label for="group">Group by</label><select id="group"></select><label for="metric">Numeric metric (optional)</label><select id="metric"></select></div>
+<label for="workers">Spark workers / executor slots</label><select id="workers"><option>1</option><option>2</option><option>4</option><option>8</option></select>
+<button id="submitBtn" type="submit" disabled>Submit Spark job</button></form></section>
+</aside>
+<div class="content">
+<section class="card results" id="resultCard"><div class="sectionHead"><h2>Results</h2><span id="resultState" class="badge neutral">No job selected</span></div><div id="results"><p class="empty">Upload a dataset or select a job to view its results.</p></div></section>
+<section class="card"><div class="sectionHead"><h2>Job history</h2><button type="button" class="secondary small" id="refresh">Refresh</button></div><div class="scroll"><table><thead><tr><th>Operation</th><th>Workers</th><th>Status</th><th>Execution time</th><th>Submitted</th><th></th></tr></thead><tbody id="history"></tbody></table></div></section>
+</div></div>
+</main>
+<footer>Cloud and Distributed Systems · Spark workloads and persistent cloud outputs</footer>
+</body></html>

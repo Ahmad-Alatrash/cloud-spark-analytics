@@ -1,0 +1,59 @@
+name: cloud-spark-analytics
+x-storage: &storage
+  STORAGE_PROVIDER: s3
+  S3_ENDPOINT: http://minio:9000
+  S3_BUCKET: ${S3_BUCKET:-spark-analytics}
+  AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:?Set a user}
+  AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:?Set a secret}
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_EC2_METADATA_DISABLED: "true"
+services:
+  minio:
+    image: quay.io/minio/minio:RELEASE.2025-09-06T17-38-46Z
+    command: ["server","/data","--console-address",":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set a user}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set a secret}
+    volumes: ["./.cloud-data/minio:/data"]
+    restart: unless-stopped
+  mongo:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?Set a user}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?Set a secret}
+    volumes: ["./.cloud-data/mongo:/data/db"]
+    restart: unless-stopped
+  spark-master:
+    build: .
+    image: cloud-spark-codespaces:1.0
+    command: ["spark-class","org.apache.spark.deploy.master.Master","--host","spark-master","--port","7077","--webui-port","8080"]
+    environment:
+      SPARK_NO_DAEMONIZE: "1"
+    ports: ["127.0.0.1:8080:8080"]
+    restart: unless-stopped
+  spark-worker:
+    image: cloud-spark-codespaces:1.0
+    command: ["spark-class","org.apache.spark.deploy.worker.Worker","--cores","1","--memory","${SPARK_EXECUTOR_MEMORY:-2g}","spark://spark-master:7077"]
+    environment:
+      <<: *storage
+      SPARK_NO_DAEMONIZE: "1"
+      SPARK_WORKER_WEBUI_PORT: "8081"
+    depends_on: [spark-master,minio]
+    scale: ${SPARK_WORKERS:-8}
+    restart: unless-stopped
+  app:
+    image: cloud-spark-codespaces:1.0
+    depends_on: [spark-master,spark-worker,mongo,minio]
+    environment:
+      <<: *storage
+      CLOUD_PLATFORM: ${CLOUD_PLATFORM:-local}
+      CODESPACE_NAME: ${CODESPACE_NAME:-}
+      MONGO_URL: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongo:27017/?authSource=admin
+      SPARK_MASTER: spark://spark-master:7077
+      SPARK_MASTER_HTTP: http://spark-master:8080/json/
+      SPARK_DRIVER_HOST: app
+      SPARK_EXECUTOR_MEMORY: ${SPARK_EXECUTOR_MEMORY:-2g}
+      SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-2g}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-1024}
+    ports: ["${APP_PORT:-8000}:8000"]
+    restart: unless-stopped

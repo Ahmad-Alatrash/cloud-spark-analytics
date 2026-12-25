@@ -1,0 +1,7 @@
+{
+  "dataset_id": "REPLACE_WITH_INSPECTED_DATASET_ID",
+  "tasks": [
+    {"task":"regression","features":["trip_distance","passenger_count"],"target":"fare_amount","missing":"keep","duplicates":false},
+    {"task":"kmeans","features":["trip_distance","fare_amount","passenger_count"],"k":4,"missing":"keep","duplicates":false}
+  ]
+}
