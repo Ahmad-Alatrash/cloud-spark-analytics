@@ -1,4 +1,3 @@
-Functional checks — not cloud-performance evidence.
-Previous GCE draft: all seven local Spark smoke tests passed (synthetic data only), covering profile, cleaning, regression, K-means, Pearson correlation, aggregation, CSV/JSON/Parquet and local object adapter.
-Codespaces migration: S3 object API mock test passed (bucket creation, upload and download, JSON round trip, prefix list, key validation). Python syntax, JavaScript syntax, startup shell syntax and configuration JSON/YAML checks passed.
-Actual Docker build, MinIO/S3A integration, Codespaces worker allocation, MongoDB persistence, real data results and benchmark runs must still be verified in the user's cloud environment.
+Historical local and mock checks (not a cloud-performance measurement):
+Before the Codespaces deployment, local Spark smoke tests and an S3 adapter mock test passed.
+Actual cloud evidence is in results/; it verifies 30 completed and 4 failed historical jobs, 18 valid performance measurements, 4 registered workers, and SeaweedFS S3-compatible storage. See the final report and exported JSON/CSV for observed results. No claim is made that mock/local tests verify the current deployment.

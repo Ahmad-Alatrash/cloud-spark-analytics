@@ -5,7 +5,7 @@ from pathlib import Path
 BASE=Path(__file__).resolve().parent
 BUCKET=os.getenv("S3_BUCKET","spark-analytics")
 PROVIDER=os.getenv("STORAGE_PROVIDER","local")
-S3_ENDPOINT=os.getenv("S3_ENDPOINT","http://minio:9000")
+S3_ENDPOINT=os.getenv("S3_ENDPOINT","http://seaweedfs:8333")
 S3_REGION=os.getenv("AWS_DEFAULT_REGION","us-east-1")
 CLOUD_PLATFORM=os.getenv("CLOUD_PLATFORM","local")
 CODESPACE_NAME=os.getenv("CODESPACE_NAME","")

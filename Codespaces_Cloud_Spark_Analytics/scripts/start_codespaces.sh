@@ -24,7 +24,7 @@ fi
 workers="${SPARK_WORKERS_OVERRIDE:-$suggested}"
 case "$workers" in 1|2|4|8) ;; *) echo "Invalid worker count";exit 4;; esac
 if (( workers > cores )); then echo "Requested $workers worker cores but only $cores VM cores are available." >&2;exit 4;fi
-mkdir -p .cloud-data/minio .cloud-data/mongo
+mkdir -p .cloud-data/seaweedfs .cloud-data/mongo
 if [[ ! -f .env ]]; then
   umask 077
   cat > .env <<ENV
@@ -62,5 +62,5 @@ PY
   then echo "Ready. Open port 8000 in the Ports panel.";exit 0;fi
   sleep 5
 done
-echo "Not yet ready. Check: docker compose logs --tail=100 app spark-master minio" >&2
+echo "Not yet ready. Check: docker compose logs --tail=100 app spark-master seaweedfs" >&2
 exit 5

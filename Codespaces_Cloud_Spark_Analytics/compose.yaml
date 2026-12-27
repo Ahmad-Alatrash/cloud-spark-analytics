@@ -1,20 +1,21 @@
 name: cloud-spark-analytics
 x-storage: &storage
   STORAGE_PROVIDER: s3
-  S3_ENDPOINT: http://minio:9000
+  S3_ENDPOINT: http://seaweedfs:8333
   S3_BUCKET: ${S3_BUCKET:-spark-analytics}
   AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:?Set a user}
   AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:?Set a secret}
   AWS_DEFAULT_REGION: us-east-1
   AWS_EC2_METADATA_DISABLED: "true"
 services:
-  minio:
-    image: quay.io/minio/minio:RELEASE.2025-09-06T17-38-46Z
-    command: ["server","/data","--console-address",":9001"]
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set a user}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set a secret}
-    volumes: ["./.cloud-data/minio:/data"]
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      S3_BUCKET: ${S3_BUCKET:-spark-analytics}
+      WEED_ADMIN_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes: ["./.cloud-data/seaweedfs:/data"]
     restart: unless-stopped
   mongo:
     image: mongo:7
@@ -38,12 +39,12 @@ services:
       <<: *storage
       SPARK_NO_DAEMONIZE: "1"
       SPARK_WORKER_WEBUI_PORT: "8081"
-    depends_on: [spark-master,minio]
+    depends_on: [spark-master,seaweedfs]
     scale: ${SPARK_WORKERS:-8}
     restart: unless-stopped
   app:
     image: cloud-spark-codespaces:1.0
-    depends_on: [spark-master,spark-worker,mongo,minio]
+    depends_on: [spark-master,spark-worker,mongo,seaweedfs]
     environment:
       <<: *storage
       CLOUD_PLATFORM: ${CLOUD_PLATFORM:-local}
